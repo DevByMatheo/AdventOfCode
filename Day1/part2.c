@@ -13,7 +13,7 @@ int main(int argc, char * argv[]){
         perror("Erreur : ouverture fichier");
         return EXIT_FAILURE;
     }
-    int l = 0, col = 2, ch, v;
+    int l = 0, v;
     while (fscanf(fd, "%d", &v) == 1) {
         l++;
     }
@@ -30,7 +30,7 @@ int main(int argc, char * argv[]){
         for(int i =0; i < cpt; i++){
             if(buf[i][0] == v){
                 buf[i][1]++;
-                est_dans_buf++;
+                est_dans_buf = true;
                 break;
             }
         }
