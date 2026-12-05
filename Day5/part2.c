@@ -7,7 +7,7 @@
 #include "tad.h"
 
 typedef struct s_args{
-    int * vus;
+    long * vus;
     int cur;
     char ** mat;
     int nb_lignes;
@@ -19,65 +19,71 @@ void erreur(char * texte){
     exit(EXIT_FAILURE);
 }
 
-int appliquer_ligne(int res, char * ligne){
+long appliquer_ligne(long res, char * ligne){
+    long cur = res, next_val;
     if(ligne[0] == 'o'){
-        int dix = 1;
-        int val = 0;
+        long dix = 1;
+        long val = 0;
         while(res != 0){
             val += (res % 8)*dix;
             dix*=10;
-            res = (int) res / 8;
+            res = res / 8;
         }
-        return val;
+        next_val = val;
     } else if(ligne[0] == 'b'){
         if(res < 10){
-            return 0;
+            next_val = 0;
         } else {
-            return (int)res / 10;
+            next_val = res / 10;
         }
     } else if(ligne[0] == '*'){
-        return res * atoi(ligne+1);
+        next_val = res * atol(ligne+1);
     } else if(ligne[0] == '/'){
-        return ((int)res / atoi(ligne+1));
+        next_val = (res / atol(ligne+1));
     } else if(ligne[1] == '-'){
-        int prev = ligne[0] - '0';
-        int dix = 1;
-        int val = 0;
-        int next = ligne[3] - '0';
-        if (res == 0) return (prev == 0) ? next : 0;
-        while(res > 0){
-            if((res%10)==prev){
-                val+= next*dix;
-                res = (int)res/10;
-                dix*= 10;
-            } else{
-                val+= (res%10)*dix;
-                dix*=10;
-                res /= 10;
+        long prev = ligne[0] - '0';
+        long dix = 1;
+        long val = 0;
+        long next = ligne[3] - '0';
+        if (res == 0){
+            if(prev == 0) next_val = next;
+            else next_val = 0;
+        } else{
+            while(res > 0){
+                if((res%10)==prev){
+                    val+= next*dix;
+                    res = res/10;
+                    dix*= 10;
+                } else{
+                    val+= (res%10)*dix;
+                    dix*=10;
+                    res /= 10;
+                }
             }
+            next_val = val;
         }
-        return val;
-    } 
-    int dix = 1;
-    int val = 0;
-    for(int i = 0; ligne[i] != '\0'; i++){
-        val = val * 10 + (ligne[i] - '0');
-        dix *= 10;
+    } else{
+        long dix = 1;
+        long val = 0;
+        for(int i = 0; ligne[i] != '\0'; i++){
+            val = val * 10 + (ligne[i] - '0');
+            dix *= 10;
+        }
+        next_val = res*dix+val;
     }
-    return res*dix+val;
+    if(next_val > 9999) return cur;
+    else return next_val;
 }
 
-void dfs(Args *args, int profondeur, int v){
-    bool est_dans_vu = false;
+void dfs(Args *args, int profondeur, long v){
     for(int i = 0; i < args->cur; i++){
-        if(args->vus[i] == v) est_dans_vu = true;
+        if(args->vus[i] == v) return;
     }
-    if(!est_dans_vu) args->vus[(args->cur)++] = v;
-    int cur = v;
-    if (profondeur == 3) return;
+    args->vus[(args->cur)++] = v;
+    long cur = v;
     for(int i = 0; i < args->nb_lignes; i++) {
         stack_push(args->s, i);
-        int prochaine_val = appliquer_ligne(cur, args->mat[i]);
+        long prochaine_val = appliquer_ligne(cur, args->mat[i]);
         dfs(args, profondeur + 1, prochaine_val);
         stack_pop(args->s); 
     }
@@ -133,7 +139,7 @@ int main(int argc, char * argv[]){
         printf("\n");
     }*/
     Stack * pile = create_stack();
-    int * donnee = malloc((1 + cpt + cpt*cpt + cpt*cpt*cpt) * sizeof(int));
+    long * donnee = malloc(10000 * sizeof(long));
     if(!donnee){
         erreur("Erreur : malloc");
         for(int i = 0; i < cpt; i++) free(l[i]);
@@ -147,11 +153,11 @@ int main(int argc, char * argv[]){
     arg.nb_lignes = cpt;
     arg.s = pile;
     dfs(&arg, 0, 0);
-    int resultat = 0;
+    long resultat = 0;
     for(int i = 0; i < arg.cur; i++){
         resultat += arg.vus[i];
     }
-    printf("Resultat : %d\n", resultat);
+    printf("Resultat : %ld\n", resultat);
     delete_stack(&pile);
     free(donnee);
     for(int i = 0; i < cpt; i++) free(l[i]);

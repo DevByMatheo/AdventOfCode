@@ -5,7 +5,9 @@
 
 #include "tad.h"
 
-#define STACK_SIZE 4
+// #define STACK_SIZE 4 part1
+#define STACK_SIZE 10000
+
 
 struct s_stack {
 	int top;
